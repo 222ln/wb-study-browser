@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>WB 学习浏览器</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 顶部标签栏（兼作窗口拖拽区） -->
+  <div id="tabbar">
+    <div id="tabs"></div>
+    <button id="btn-newtab" title="新建标签页 (Ctrl+T)">＋</button>
+  </div>
+
+  <!-- 工具栏 -->
+  <div id="toolbar">
+    <div class="nav-btns">
+      <button id="btn-back" title="后退">‹</button>
+      <button id="btn-forward" title="前进">›</button>
+      <button id="btn-reload" title="刷新 (Ctrl+R)">⟳</button>
+      <button id="btn-home" title="主页">⌂</button>
+    </div>
+    <div id="omnibox-wrap">
+      <span id="lock-icon">🔍</span>
+      <input id="omnibox" type="text" spellcheck="false" placeholder="搜索或输入网址，回车访问" />
+    </div>
+    <div class="tool-btns">
+      <button id="btn-pick" class="tool primary" title="在页面里点选要识别的视频画面">🎯 选取画面</button>
+      <button id="btn-note" class="tool" title="立即把当前视频整理成笔记">📝 整理此视频</button>
+      <button id="btn-settings" class="tool icon" title="设置">⚙</button>
+    </div>
+  </div>
+
+  <!-- 主体：左侧栏 + 页面区域 -->
+  <div id="main">
+    <aside id="sidebar">
+      <!-- 识别状态卡片 -->
+      <div class="card" id="watch-card">
+        <div class="card-head">
+          <span class="dot" id="watch-dot"></span>
+          <span class="card-title">屏幕识别</span>
+          <span class="badge" id="badge-mode">自动识别</span>
+        </div>
+        <div id="video-title" class="video-title">等待播放视频…</div>
+        <div id="video-meta" class="video-meta">打开 B站 / YouTube / 慕课等页面，开始播放后自动监听</div>
+        <div id="progress-wrap">
+          <div id="progress-bar"></div>
+        </div>
+        <div class="progress-text"><span id="time-cur">00:00</span><span id="time-dur">00:00</span></div>
+        <div id="status-line" class="status-line"></div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="tg-autonext" /><span class="slider"></span><span class="tg-label">播完自动下一条</span></label>
+          <label class="toggle"><input type="checkbox" id="tg-autonote" /><span class="slider"></span><span class="tg-label">播完自动生成笔记</span></label>
+          <label class="toggle"><input type="checkbox" id="tg-record" /><span class="slider"></span><span class="tg-label">录音兜底（无字幕时转写）</span></label>
+        </div>
+        <div class="watch-actions">
+          <button id="btn-pick2" class="btn-soft">🎯 选择画面</button>
+          <button id="btn-note2" class="btn-soft">📝 立即整理</button>
+        </div>
+      </div>
+
+      <!-- 实时解析卡片：每 5～8 秒滚动输出画面文字 + 语音片段 -->
+      <div class="card live-card" id="live-card">
+        <div class="card-head">
+          <span class="dot" id="live-dot"></span>
+          <span class="card-title">实时解析</span>
+          <span class="badge" id="live-count">0 条</span>
+        </div>
+        <div id="live-sub" class="live-sub"></div>
+        <div id="live-hint" class="live-hint">开始播放或点「选取画面」后，每 5～8 秒把听到的话和画面重点实时更新在这里</div>
+        <div id="live-list" class="live-list"></div>
+      </div>
+
+      <!-- 笔记列表 -->
+      <div class="notes-head">
+        <span>我的笔记 <b id="notes-count">0</b></span>
+        <button id="btn-refresh" class="link-btn" title="刷新列表">刷新</button>
+      </div>
+      <div id="notes-list" class="notes-list"></div>
+
+      <div class="sidebar-foot">
+        <button class="foot-btn" data-open="notes">📂 笔记文件夹</button>
+        <button class="foot-btn" data-open="ima">📥 ima 同步队列</button>
+      </div>
+      <div class="sync-hint" id="sync-hint">笔记生成后会自动复制到 ima_inbox 并在 ima/manifest.json 登记为 pending；让 WorkBuddy 执行「同步笔记到 ima」即可写入你的 ima 知识库。</div>
+    </aside>
+
+    <!-- 页面区域：真实的网页视图会覆盖在这里（主进程按此区域坐标放置 WebContentsView） -->
+    <div id="page-area">
+      <div id="placeholder" class="placeholder hidden">
+        <div class="ph-icon">📖</div>
+        <div class="ph-text">页面视图已暂时隐藏（正在阅读笔记 / 设置）。关闭后恢复。</div>
+      </div>
+
+      <!-- 笔记阅读器 -->
+      <div id="reader" class="overlay-view hidden">
+        <div class="overlay-top">
+          <button id="reader-back" class="btn-soft">← 返回浏览</button>
+          <div class="spacer"></div>
+          <button id="reader-copy" class="btn-soft">复制全文</button>
+          <button id="reader-open" class="btn-soft">打开 txt</button>
+          <button id="reader-del" class="btn-soft danger">删除笔记</button>
+        </div>
+        <div id="reader-body" class="overlay-body"></div>
+      </div>
+
+      <!-- 设置 -->
+      <div id="settings" class="overlay-view hidden">
+        <div class="overlay-top">
+          <button id="settings-back" class="btn-soft">← 返回浏览</button>
+          <div class="ov-title">设置</div>
+          <div class="spacer"></div>
+          <button id="settings-save" class="btn-primary">保存设置</button>
+        </div>
+        <div class="overlay-body settings-body">
+          <section class="set-sec">
+            <h3>浏览</h3>
+            <label class="field"><span>主页地址</span><input id="set-home" type="text" placeholder="https://www.baidu.com" /></label>
+            <label class="field"><span>默认搜索引擎</span>
+              <select id="set-engine">
+                <option value="baidu">百度</option>
+                <option value="bing">必应</option>
+                <option value="google">Google</option>
+                <option value="bilibili">B 站搜索</option>
+              </select>
+            </label>
+          </section>
+          <section class="set-sec">
+            <h3>大模型总结 <small>（OpenAI 兼容接口；不填也能用，只是笔记变成"提取式摘要"简版）</small></h3>
+            <label class="field"><span>接口地址 Base URL</span><input id="set-llm-base" type="text" placeholder="https://api.deepseek.com" /></label>
+            <label class="field"><span>API Key</span><input id="set-llm-key" type="password" placeholder="sk-..." /></label>
+            <label class="field"><span>模型名称</span><input id="set-llm-model" type="text" placeholder="deepseek-chat" /></label>
+            <div class="tip">国内常用：DeepSeek（https://api.deepseek.com，deepseek-chat）、通义千问（https://dashscope.aliyuncs.com/compatible-mode/v1，qwen-plus）；也可填任何 OpenAI 兼容中转地址。</div>
+          </section>
+          <section class="set-sec">
+            <h3>语音转写 <small>（可选；页面没有字幕时把音频转成文字。不填也会用内置的本地语音识别离线转写）</small></h3>
+            <label class="field"><span>转写接口 Base URL</span><input id="set-asr-base" type="text" placeholder="https://api.openai.com/v1 或 https://api.siliconflow.cn/v1" /></label>
+            <label class="field"><span>API Key</span><input id="set-asr-key" type="password" placeholder="sk-..." /></label>
+            <label class="field"><span>模型名称</span><input id="set-asr-model" type="text" placeholder="whisper-1" /></label>
+            <div class="tip">不配置也可以：浏览器内置本地语音识别（SenseVoice，离线）会自动把录音转成文字；填了上面的云端接口则优先用云端。画面文字（课件/PPT）也会由本地 OCR 自动识别并写进笔记，无需任何配置。</div>
+          </section>
+          <section class="set-sec">
+            <h3>数据位置</h3>
+            <div class="path-row"><code id="set-datadir">-</code><button id="set-open-data" class="btn-soft">打开数据目录</button></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wrap"></div>
+<script src="app.js"></script>
+</body>
+</html>

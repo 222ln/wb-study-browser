@@ -1,0 +1,13 @@
+{
+  "name": "wb-study-browser",
+  "productName": "WB 学习浏览器",
+  "version": "1.0.0",
+  "description": "个人学习浏览器：识别网页播放的视频，自动整理成笔记并同步到 ima 知识库",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

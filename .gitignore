@@ -1,0 +1,16 @@
+# 依赖与构建产物（npm install 生成）
+node_modules/
+dist/
+
+# 运行时数据（个人笔记、截图、录音、配置，含可能的 API Key，不入库）
+data/
+data_test/
+
+# 本地 AI 运行环境与大模型（按 local-ai/README.md 用 setup.py 重新生成，不入库）
+local-ai/venv/
+local-ai/models/
+local-ai/_test/
+
+# Python 缓存
+**/__pycache__/
+*.pyc

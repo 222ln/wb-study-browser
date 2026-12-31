@@ -1,0 +1,6 @@
+sherpa-onnx==2.0.4
+rapidocr_onnxruntime==1.2.3
+av==19.1.0
+pillow==13.0.0
+jieba==0.42.1
+numpy==2.6.0
