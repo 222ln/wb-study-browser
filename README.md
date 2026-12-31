@@ -4,6 +4,13 @@
 
 ---
 
+## 下载（免安装便携版）
+
+Windows 10/11 64 位：到 [Releases](https://github.com/222ln/wb-study-browser/releases/latest) 下载
+`WB-Study-Browser-v1.0.0-win64-portable.zip`（约 953 MB，已内置本地语音识别 / OCR 模型），解压后双击 `WB学习浏览器.exe` 即可。
+
+---
+
 ## 一、先回答你最关心的两个问题
 
 **1. 需要在我自己的浏览器里装插件吗？**
